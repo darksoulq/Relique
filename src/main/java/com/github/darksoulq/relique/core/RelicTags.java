@@ -14,10 +14,16 @@ public class RelicTags {
     public static final DeferredRegistry<Tag<?, ?>> TAGS = DeferredRegistry.create(Registries.TAGS, Relique.PLUGIN_ID);
     public static final Map<String, Tag<?, ?>> TAGS_MAP = new HashMap<>();
 
-    public static void register(String namespace, String id) {
+    public static void register(String id) {
         if (TAGS_MAP.containsKey(id)) return;
-        Tag<?, ?> tag = new ItemTag(Key.key(namespace, id));
-        Registries.TAGS.register(namespace + ":" + id, tag);
+        String key = Relique.PLUGIN_ID + ":" + id;
+        Tag<?, ?> existing = Registries.TAGS.get(key);
+        if (existing != null) {
+            TAGS_MAP.put(id, existing);
+            return;
+        }
+        Tag<?, ?> tag = new ItemTag(Key.key(Relique.PLUGIN_ID, id));
+        Registries.TAGS.register(key, tag);
         TAGS_MAP.put(id, tag);
     }
 }

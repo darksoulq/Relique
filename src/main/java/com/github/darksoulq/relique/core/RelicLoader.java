@@ -218,7 +218,7 @@ public class RelicLoader {
 
         RelicSlot slot = new RelicSlot(order, icon, finalSize, dropRule, validators);
         RelicManager.registerSlot(id, slot);
-        RelicTags.register(namespace, id);
+        RelicTags.register(id);
 
         String attrKey = "relique:" + id;
         if (!Registries.ATTRIBUTES.contains(attrKey)) {
