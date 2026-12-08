@@ -3,7 +3,11 @@ package com.github.darksoulq.relique.core;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.darksoulq.abyssallib.common.serialization.Codec;
+import com.github.darksoulq.abyssallib.common.serialization.Codecs;
+import com.github.darksoulq.abyssallib.common.serialization.DataResult;
 import com.github.darksoulq.abyssallib.common.serialization.ops.JsonOps;
+import com.github.darksoulq.abyssallib.common.util.Condition;
 import com.github.darksoulq.abyssallib.common.util.Try;
 import com.github.darksoulq.abyssallib.server.registry.Registries;
 import com.github.darksoulq.abyssallib.world.data.attribute.CustomAttribute;
@@ -36,6 +40,7 @@ import java.util.stream.Stream;
 public class RelicLoader {
     private static final Path ROOT_DIR = new File(Relique.INSTANCE.getDataFolder(), "relic").toPath();
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Codec<List<Condition<Key>>> VALIDATORS_CODEC = Condition.codec(Codecs.KEY).list();
 
     public static final Map<String, EntitySlotConfig> ENTITY_CONFIGS = new HashMap<>();
     public static final Map<String, byte[]> LOADED_ICONS = new HashMap<>();
@@ -108,7 +113,7 @@ public class RelicLoader {
                 stream.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).forEach(path -> {
                     String langCode = getFilenameWithoutExtension(path);
                     try {
-                        Map<String, String> langData = MAPPER.readValue(path.toFile(), new TypeReference<Map<String, String>>() {});
+                        Map<String, String> langData = MAPPER.readValue(path.toFile(), new TypeReference<>() {});
                         LOADED_LANG.computeIfAbsent(langCode, k -> new HashMap<>()).putAll(langData);
                     } catch (IOException ignored) {}
                 });
@@ -142,7 +147,7 @@ public class RelicLoader {
                                 } else if (folder.equals("icons") && name.endsWith(".png")) {
                                     LOADED_ICONS.put(namespace + ":" + id, in.readAllBytes());
                                 } else if (folder.equals("lang") && name.endsWith(".json")) {
-                                    Map<String, String> langData = MAPPER.readValue(in, new TypeReference<Map<String, String>>() {});
+                                    Map<String, String> langData = MAPPER.readValue(in, new TypeReference<>() {});
                                     LOADED_LANG.computeIfAbsent(id, k -> new HashMap<>()).putAll(langData);
                                 }
                             } catch (Exception ignored) {}
@@ -182,11 +187,14 @@ public class RelicLoader {
             dropRule = Try.of(() -> DropRule.valueOf(node.get("drop_rule").asText().toUpperCase())).orElse(dropRule);
         }
 
-        List<Key> validators = existing != null ? new ArrayList<>(existing.validators()) : new ArrayList<>(List.of(Key.key("relique:tag")));
+        List<Condition<Key>> validators = existing != null
+            ? new ArrayList<>(existing.validators())
+            : new ArrayList<>(List.of(Condition.one(Key.key("relique:tag"))));
         if (node.has("validators")) {
-            validators.clear();
-            for (JsonNode valNode : node.get("validators")) {
-                validators.add(Key.key(valNode.asText()));
+            DataResult<List<Condition<Key>>> decoded = VALIDATORS_CODEC.decode(JsonOps.INSTANCE, node.get("validators"));
+            if (decoded.isSuccess()) {
+                validators.clear();
+                validators.addAll(decoded.getOrThrow());
             }
         }
 

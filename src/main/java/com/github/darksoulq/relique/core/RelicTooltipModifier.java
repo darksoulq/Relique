@@ -29,7 +29,7 @@ public class RelicTooltipModifier implements ClientItemModifier {
 
         List<String> validSlots = new ArrayList<>();
         for (String s : RelicManager.getSlotsSorted()) {
-            if (RelicManager.isValid(s, item, player)) {
+            if (RelicManager.isValid(s, item, null)) {
                 validSlots.add(s);
             }
         }

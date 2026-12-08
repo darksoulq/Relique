@@ -1,5 +1,6 @@
 package com.github.darksoulq.relique.core;
 
+import com.github.darksoulq.abyssallib.common.util.Condition;
 import com.github.darksoulq.relique.api.RelicSlot;
 import com.github.darksoulq.relique.api.RelicValidator;
 import net.kyori.adventure.key.Key;
@@ -42,12 +43,14 @@ public class RelicManager {
         RelicSlot slot = SLOTS.get(slotId);
         if (slot == null) return false;
 
-        for (Key valKey : slot.validators()) {
-            RelicValidator validator = RelicRegistries.VALIDATORS.get(valKey.asString());
-            if (validator != null && validator.isValid(slotId, item, entity)) {
-                return true;
+        for (Condition<Key> condition : slot.validators()) {
+            if (!condition.test(valKey -> {
+                RelicValidator validator = RelicRegistries.VALIDATORS.get(valKey.asString());
+                return validator != null && validator.isValid(slotId, item, entity);
+            })) {
+                return false;
             }
         }
-        return false;
+        return true;
     }
 }
