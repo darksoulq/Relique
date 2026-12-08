@@ -5,7 +5,9 @@ import com.github.darksoulq.abyssallib.common.serialization.Codec;
 import com.github.darksoulq.abyssallib.common.serialization.Codecs;
 import com.github.darksoulq.abyssallib.server.event.EventBus;
 import com.github.darksoulq.abyssallib.server.registry.Registries;
-import com.github.darksoulq.abyssallib.world.data.attribute.Attribute;
+import com.github.darksoulq.abyssallib.world.data.attribute.CustomAttribute;
+import com.github.darksoulq.abyssallib.world.data.attribute.CustomAttributeInstance;
+import com.github.darksoulq.abyssallib.world.data.attribute.CustomAttributeModifier;
 import com.github.darksoulq.abyssallib.world.data.attribute.EntityAttributes;
 import com.github.darksoulq.abyssallib.world.entity.CustomEntity;
 import com.github.darksoulq.abyssallib.world.item.Item;
@@ -64,8 +66,8 @@ public class RelicHandler {
         CACHE.remove(uuid);
     }
 
-    private Attribute getAttribute(String slotId) {
-        Attribute attr = Registries.ATTRIBUTES.get("relique:" + slotId);
+    private CustomAttribute getAttribute(String slotId) {
+        CustomAttribute attr = Registries.ATTRIBUTES.get("relique:" + slotId);
         if (attr == null && !slotId.contains(":")) {
             attr = Registries.ATTRIBUTES.get(slotId);
         }
@@ -79,7 +81,7 @@ public class RelicHandler {
     }
 
     private void applyEntityConfig(LivingEntity entity) {
-        CustomEntity<?> ce = CustomEntity.resolve(entity);
+        CustomEntity ce = CustomEntity.resolve(entity);
         String typeId = ce != null ? ce.getId().asString() : entity.getType().getKey().asString();
 
         EntitySlotConfig conf = RelicLoader.ENTITY_CONFIGS.get(typeId);
@@ -89,7 +91,7 @@ public class RelicHandler {
 
         EntityAttributes attrs = EntityAttributes.of(entityId);
         for (String slotId : conf.slots()) {
-            Attribute attr = getAttribute(slotId);
+            CustomAttribute attr = getAttribute(slotId);
             RelicSlot slot = RelicManager.getSlot(slotId);
             if (attr != null && slot != null) {
                 if (!attrs.has(attr) || attrs.getBaseValue(attr) < slot.size()) {
@@ -100,7 +102,7 @@ public class RelicHandler {
     }
 
     public void addSlotLimit(String slotId, int amount) {
-        Attribute attr = getAttribute(slotId);
+        CustomAttribute attr = getAttribute(slotId);
         if (attr == null) return;
 
         EntityAttributes attributes = EntityAttributes.of(entityId);
@@ -118,7 +120,7 @@ public class RelicHandler {
     }
 
     public void removeSlotLimit(String slotId, int amount) {
-        Attribute attr = getAttribute(slotId);
+        CustomAttribute attr = getAttribute(slotId);
         if (attr == null) return;
 
         EntityAttributes attributes = EntityAttributes.of(entityId);
@@ -137,7 +139,7 @@ public class RelicHandler {
     }
 
     public void setSlotLimit(String slotId, int amount) {
-        Attribute attr = getAttribute(slotId);
+        CustomAttribute attr = getAttribute(slotId);
         if (attr == null) return;
 
         EntityAttributes attributes = EntityAttributes.of(entityId);
@@ -151,7 +153,7 @@ public class RelicHandler {
     }
 
     public int getSlotLimit(String slotId) {
-        Attribute attr = getAttribute(slotId);
+        CustomAttribute attr = getAttribute(slotId);
         if (attr == null) return 0;
 
         EntityAttributes attributes = EntityAttributes.of(entityId);
@@ -376,11 +378,10 @@ public class RelicHandler {
                         }
                     }
                 } else {
-                    Attribute customAttr = Registries.ATTRIBUTES.get(mod.attribute().asString());
+                    CustomAttribute customAttr = Registries.ATTRIBUTES.get(mod.attribute().asString());
                     if (customAttr != null) {
-                        com.github.darksoulq.abyssallib.world.data.attribute.AttributeModifier customMod =
-                            new com.github.darksoulq.abyssallib.world.data.attribute.AttributeModifier(Key.key(namespace, uniqueId),
-                                mod.amount(), mod.operation());
+                        CustomAttributeModifier customMod = new CustomAttributeModifier(Key.key(namespace, uniqueId),
+                            mod.amount(), mod.operation());
                         customAttributes.addModifier(customAttr, customMod);
                     }
                 }
@@ -412,7 +413,7 @@ public class RelicHandler {
                         }
                     }
                 } else {
-                    Attribute customAttr = Registries.ATTRIBUTES.get(mod.attribute().asString());
+                    CustomAttribute customAttr = Registries.ATTRIBUTES.get(mod.attribute().asString());
                     if (customAttr != null) {
                         customAttributes.removeModifier(customAttr, Key.key(namespace, uniqueId));
                     }

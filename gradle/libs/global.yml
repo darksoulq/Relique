@@ -1,6 +1,6 @@
 abyssalLib:
   type: implementation
-  module: "io.github.darksoulq:AbyssalLib:2.5.0-mc.{version}-alpha.1"
+  module: "io.github.darksoulq:AbyssalLib:2.5.0-mc.{version}-alpha.11"
 jacksonDatabind:
   type: compileOnly
   module: "com.fasterxml.jackson.core:jackson-databind:2.17.0"

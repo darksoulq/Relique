@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.darksoulq.abyssallib.common.serialization.ops.JsonOps;
 import com.github.darksoulq.abyssallib.common.util.Try;
 import com.github.darksoulq.abyssallib.server.registry.Registries;
-import com.github.darksoulq.abyssallib.world.data.attribute.Attribute;
+import com.github.darksoulq.abyssallib.world.data.attribute.CustomAttribute;
 import com.github.darksoulq.abyssallib.world.item.Item;
 import com.github.darksoulq.abyssallib.world.item.component.builtin.ItemModel;
 import com.github.darksoulq.relique.Relique;
@@ -214,7 +214,7 @@ public class RelicLoader {
 
         String attrKey = "relique:" + id;
         if (!Registries.ATTRIBUTES.contains(attrKey)) {
-            Registries.ATTRIBUTES.register(attrKey, new Attribute(Key.key("relique", id), finalSize));
+            Registries.ATTRIBUTES.register(attrKey, new CustomAttribute(Key.key("relique", id), finalSize));
         }
 
         if (icon != null && icon.contains(":") && !icon.startsWith("minecraft:")) {
