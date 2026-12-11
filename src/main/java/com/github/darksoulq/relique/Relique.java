@@ -2,9 +2,11 @@ package com.github.darksoulq.relique;
 
 import com.github.darksoulq.abyssallib.server.command.CommandBus;
 import com.github.darksoulq.abyssallib.server.event.EventBus;
+import com.github.darksoulq.abyssallib.server.registry.DeferredRegistry;
 import com.github.darksoulq.abyssallib.server.scheduler.Clock;
 import com.github.darksoulq.abyssallib.server.scheduler.Scheduler;
 import com.github.darksoulq.abyssallib.server.translation.internal.ItemPacketModifier;
+import com.github.darksoulq.abyssallib.server.util.Integrations;
 import com.github.darksoulq.abyssallib.server.util.UpdateChecker;
 import com.github.darksoulq.relique.core.*;
 import com.github.darksoulq.relique.data.PluginConfig;
@@ -36,6 +38,7 @@ public final class Relique extends JavaPlugin {
         Items.ITEMS.apply();
         RelicValidators.VALIDATORS.apply();
         RelicPlaceholders.PLACEHOLDERS.apply();
+        Integrations.when("Controllify", plugin -> Keybinds.KEYBINDS.apply());
         CommandBus.register(PLUGIN_ID, new InternalCommands());
 
         ItemPacketModifier.registerModifier(new RelicTooltipModifier());

@@ -10,3 +10,6 @@ dependencies:
     AbyssalLib:
       required: true
       load: BEFORE
+    Controllify:
+      required: false
+      load: BEFORE
